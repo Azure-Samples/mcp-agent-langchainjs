@@ -1,0 +1,11 @@
+{
+  "name": "workshop-slides",
+  "private": true,
+  "scripts": {
+    "build": "bs export --web slides.md",
+    "start": "bs serve"
+  },
+  "devDependencies": {
+    "backslide": "3.1.0"
+  }
+}
