@@ -29,7 +29,7 @@ export async function initUserSession() {
       throw new Error('User not authenticated');
     }
 
-    // Set up user ID for chat history and chat components
+    // Load chat history after sign-in.
     if (window.chatHistory) {
       window.chatHistory.userId = userId;
       window.chatHistory.addEventListener('loadSession', (event) => {
@@ -39,7 +39,6 @@ export async function initUserSession() {
       });
     }
 
-    window.chat.userId = userId;
     window.chat.addEventListener('messagesUpdated', () => {
       window.chatHistory.refresh();
     });

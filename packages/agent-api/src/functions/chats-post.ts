@@ -53,19 +53,15 @@ export async function postChats(request: HttpRequest, context: InvocationContext
   const enableBeers = process.env.ENABLE_BEERS === 'true';
 
   try {
-    const requestBody = (await request.json()) as AIChatCompletionRequest;
-    const { messages, context: chatContext } = requestBody;
-
-    const userId = await getInternalUserId(request, requestBody);
+    const userId = getInternalUserId(request, context);
     if (!userId) {
       return {
-        status: 400,
-        jsonBody: {
-          error: 'Invalid or missing userId in the request',
-        },
+        status: 401,
+        jsonBody: { error: 'Unauthorized' },
       };
     }
 
+    const { messages, context: chatContext } = (await request.json()) as AIChatCompletionRequest;
     if (messages?.length === 0 || !messages.at(-1)?.content) {
       return {
         status: 400,
@@ -75,7 +71,7 @@ export async function postChats(request: HttpRequest, context: InvocationContext
       };
     }
 
-    const sessionId = ((chatContext as any)?.sessionId as string) || randomUUID();
+    const sessionId = chatContext?.sessionId || randomUUID();
     context.log(`userId: ${userId}, sessionId: ${sessionId}`);
 
     if (!azureOpenAiEndpoint || !burgerMcpUrl) {

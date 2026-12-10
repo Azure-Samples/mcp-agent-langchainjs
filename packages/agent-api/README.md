@@ -27,13 +27,17 @@ The Agent API hosts the LangChain.js powered burger ordering agent. It:
 
 ## API Endpoints
 
-| Method | Path                   | Description                                                                         |
-| ------ | ---------------------- | ----------------------------------------------------------------------------------- |
-| GET    | /api/me                | Returns (and lazily creates) the internal hashed user id for the authenticated user |
-| GET    | /api/chats             | Lists all chat sessions for the current user                                        |
-| GET    | /api/chats/{sessionId} | Returns messages for a specific session                                             |
-| DELETE | /api/chats/{sessionId} | Deletes a chat session and its messages                                             |
-| POST   | /api/chats/stream      | Streams an agent response for provided messages; creates/updates session            |
+| Method | Path                   | Description                                                              |
+| ------ | ---------------------- | ------------------------------------------------------------------------ |
+| GET    | /api/me                | Returns (and lazily creates) the storage ID for the authenticated user   |
+| GET    | /api/chats             | Lists all chat sessions for the current user                             |
+| GET    | /api/chats/{sessionId} | Returns messages for a specific session                                  |
+| DELETE | /api/chats/{sessionId} | Deletes a chat session and its messages                                  |
+| POST   | /api/chats/stream      | Streams an agent response for provided messages; creates/updates session |
+
+All routes require an authenticated Azure Static Web Apps (SWA) session. The API derives the chat owner from the SWA principal; `userId` in the request body or query string is not used for authentication. Existing storage IDs are unchanged.
+
+Deploy the Function App as a [linked SWA backend](https://learn.microsoft.com/azure/static-web-apps/functions-bring-your-own) with exclusive SWA access. Do not allow direct anonymous access to the Function App: the principal header is trusted only behind the authenticated link.
 
 ### Streaming format
 
@@ -66,9 +70,7 @@ Use the following command to run the application locally:
 npm start
 ```
 
-This command will start the Azure Functions application locally. You can test the endpoints by opening the file `api.http` and click on **Send Request** to test the endpoints.
-
-The agent API needs the Burger MCP server (and Burger API if running everything locally) to be running as well. You can start all the services at once by running `npm start` in the root of the project.
+This starts the Functions host alone. For signed-in chat testing, run `npm start` from the repository root, open `http://localhost:4280`, and sign in through the SWA CLI. This also starts the Burger MCP server and Burger API. The requests in `api.http` check that requests without a session are rejected.
 
 > [!NOTE]
 > If `AZURE_COSMOSDB_NOSQL_ENDPOINT` is unset, chat history is stored in `.history/history.json`. Existing history files use the same JSON format.
@@ -79,7 +81,7 @@ The agent API needs the Burger MCP server (and Burger API if running everything 
 | ----------------------- | ---------------------------------------------------------------------- |
 | `npm start`             | Start the development server with hot reload                           |
 | `npm run build`         | Build the TypeScript source                                            |
-| `npm test`              | Build and run the filesystem chat history tests                        |
+| `npm test`              | Build and run the authentication and chat history tests                |
 | `npm run clean`         | Clean build artifacts                                                  |
 | `update:local-settings` | Create or update `local.settings.json` needed by the Functions runtime |
 

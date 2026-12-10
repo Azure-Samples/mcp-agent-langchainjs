@@ -50,6 +50,8 @@ npm start
 
 This command will start the [Azure Static Web Apps CLI](https://learn.microsoft.com/azure/static-web-apps/local-development?tabs=azure-cli) which in turn runs both the [Vite](https://vitejs.dev/) development server and the Azure Functions emulator with the Agent API. This will allow you to test the website locally, using the URL `http://localhost:4280`.
 
+Sign in through the SWA CLI to use chat and history. These requests use the same-origin SWA session, not a user ID supplied by the browser.
+
 > [!IMPORTANT]
 > The Agent API needs the Burger MCP server and Burger API to be running as well. You can start all the service at once by running `npm start` in the root of the project.
 
@@ -65,9 +67,9 @@ This command will start the [Azure Static Web Apps CLI](https://learn.microsoft.
 
 ### Configuration
 
-| Variable                 | Description                                                                   | Default            |
-| ------------------------ | ----------------------------------------------------------------------------- | ------------------ |
-| `AGENT_API_URL_OVERRIDE` | Override base URL for Agent API (useful when pointing at a remote deployment) | ``(relative`/api`) |
+| Variable                 | Description                                                                             | Default         |
+| ------------------------ | --------------------------------------------------------------------------------------- | --------------- |
+| `AGENT_API_URL_OVERRIDE` | Override the Agent API base URL; authenticated chat requires a same-origin SWA endpoint | Relative `/api` |
 
 ### Debugging intermediate agent steps
 
