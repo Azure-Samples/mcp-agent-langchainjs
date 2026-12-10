@@ -5,10 +5,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { before, mock, test } from 'node:test';
-import { app, HttpRequest, InvocationContext } from '@azure/functions';
+import azureFunctions from '@azure/functions';
 import { HumanMessage } from '@langchain/core/messages';
 import { FileSystemChatMessageHistory } from '../dist/src/fs-history.js';
 
+const { app, HttpRequest, InvocationContext } = azureFunctions;
 const handlers = new Map();
 const context = new InvocationContext();
 const existingPrincipal = { userId: 'existing-demo-identity', userRoles: ['authenticated'] };
