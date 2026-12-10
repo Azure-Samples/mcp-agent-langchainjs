@@ -71,7 +71,7 @@ This command will start the Azure Functions application locally. You can test th
 The agent API needs the Burger MCP server (and Burger API if running everything locally) to be running as well. You can start all the services at once by running `npm start` in the root of the project.
 
 > [!NOTE]
-> If you have not deployed the Azure resources, it will fall back to in-memory data. You can test the API without deploying it to Azure.
+> If `AZURE_COSMOSDB_NOSQL_ENDPOINT` is unset, chat history is stored in `.history/history.json`. Existing history files use the same JSON format.
 
 ### Available Scripts
 
@@ -79,6 +79,7 @@ The agent API needs the Burger MCP server (and Burger API if running everything 
 | ----------------------- | ---------------------------------------------------------------------- |
 | `npm start`             | Start the development server with hot reload                           |
 | `npm run build`         | Build the TypeScript source                                            |
+| `npm test`              | Build and run the filesystem chat history tests                        |
 | `npm run clean`         | Clean build artifacts                                                  |
 | `update:local-settings` | Create or update `local.settings.json` needed by the Functions runtime |
 
@@ -91,7 +92,7 @@ The application uses environment variables for configuration:
 | `AZURE_OPENAI_API_ENDPOINT`             | Yes      | Azure OpenAI endpoint used for chat completions | –                           |
 | `AZURE_OPENAI_MODEL`                    | No       | Model name passed to LangChain.js               | `gpt-5-mini`                |
 | `BURGER_MCP_URL`                        | Yes\*    | Streamable HTTP endpoint of Burger MCP server   | `http://localhost:3000/mcp` |
-| `AZURE_COSMOSDB_NOSQL_ENDPOINT`         | No       | Enables persistent chat + session titles        | In‑memory fallback          |
+| `AZURE_COSMOSDB_NOSQL_ENDPOINT`         | No       | Enables Cosmos DB chat history storage         | Local JSON file             |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | No       | Sends traces to Azure Monitor                   | Local OTLP exporter         |
 
 > <sup>\*</sup>The code defaults `BURGER_MCP_URL` to the local dev port; production must set this.
