@@ -4,6 +4,16 @@ import { Buffer } from 'node:buffer';
 import { BlobServiceClient, ContainerClient } from '@azure/storage-blob';
 import { DefaultAzureCredential } from '@azure/identity';
 
+function isWithinDirectory(directory: string, filePath: string): boolean {
+  const relativePath = path.relative(directory, filePath);
+  return (
+    relativePath !== '' &&
+    relativePath !== '..' &&
+    !relativePath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relativePath)
+  );
+}
+
 export class BlobService {
   private static instance: BlobService;
   private blobServiceClient: BlobServiceClient | undefined;
@@ -178,39 +188,35 @@ export class BlobService {
   }
 
   /**
-   * Check if a path exists in the local filesystem
-   * @param path The path to check
-   * @returns True if the path exists, false otherwise
-   */
-  private async pathExists(path: string) {
-    try {
-      await fs.access(path);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  /**
    * Get a file from the local filesystem
    * @param fileName The name of the file to retrieve
    * @returns The file data as a Buffer or undefined if not found
    */
   private async getLocalFile(fileName: string): Promise<Buffer | undefined> {
     try {
-      const filePath = path.join(process.cwd(), 'data', 'images', fileName);
-
-      // Check if file exists
-      if (!(await this.pathExists(filePath))) {
-        console.warn(`Local file '${fileName}' not found at path: ${filePath}`);
+      const imagesDirectory = path.join(process.cwd(), 'data', 'images');
+      const filePath = path.resolve(imagesDirectory, fileName);
+      if (path.isAbsolute(fileName) || !isWithinDirectory(imagesDirectory, filePath)) {
+        console.warn('Rejected local image path outside the images directory.');
         return undefined;
       }
 
-      // Read file
-      const fileContent = await fs.readFile(filePath);
+      const realImagesDirectory = await fs.realpath(imagesDirectory);
+      const realFilePath = await fs.realpath(filePath);
+      if (!isWithinDirectory(realImagesDirectory, realFilePath)) {
+        console.warn('Rejected local image path outside the images directory.');
+        return undefined;
+      }
+
+      const fileContent = await fs.readFile(realFilePath);
       console.log(`Loaded local file: ${fileName}`);
       return fileContent;
     } catch (error) {
+      if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) {
+        console.warn(`Local image '${fileName}' not found.`);
+        return undefined;
+      }
+
       console.error(`Error reading local file '${fileName}':`, error);
       return undefined;
     }

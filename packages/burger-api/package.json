@@ -6,6 +6,7 @@
   "main": "./dist/src/{tracing.js,functions/*.js}",
   "scripts": {
     "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
     "watch": "tsc -w",
     "clean": "rimraf dist",
     "prestart": "npm run clean && npm run update:local-settings",

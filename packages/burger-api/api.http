@@ -104,6 +104,9 @@ GET {{api_host}}/api/images/burger-pic-1.jpg
 ### Get a topping image
 GET {{api_host}}/api/images/topping-pic-1.jpg
 
+### Missing image returns 404
+GET {{api_host}}/api/images/missing.jpg
+
 ####################################################################
 # Utility endpoints
 ####################################################################
