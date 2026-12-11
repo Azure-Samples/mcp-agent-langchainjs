@@ -341,12 +341,12 @@ paths:
       tags:
         - images
       summary: Get an image
-      description: Retrieves an image from Azure Blob Storage
+      description: Retrieves an image from Azure Blob Storage, or from `data/images` when Azure Blob Storage is not configured.
       operationId: getImage
       parameters:
         - name: filepath
           in: path
-          description: Path to the image file in Azure Blob Storage
+          description: Blob name in Azure Blob Storage, or a relative path that resolves within `data/images` when using local storage
           required: true
           schema:
             type: string
@@ -381,7 +381,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Image not found
+          description: Image not found or outside the local image directory
           content:
             application/json:
               schema:

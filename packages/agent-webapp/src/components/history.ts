@@ -70,7 +70,11 @@ export class HistoryComponent extends LitElement {
   async onChatClicked(sessionId: string) {
     try {
       this.isLoading = true;
-      const response = await fetch(`${this.getApiUrl()}/api/chats/${sessionId}/?userId=${this.userId}`);
+      const response = await fetch(`${this.getApiUrl()}/api/chats/${sessionId}`);
+      if (!response.ok) {
+        throw new Error(`Unable to load chat: ${response.status}`);
+      }
+
       const messages = await response.json();
       const loadSessionEvent = new CustomEvent('loadSession', {
         detail: { id: sessionId, messages },
@@ -90,11 +94,14 @@ export class HistoryComponent extends LitElement {
 
   async onDeleteChatClicked(sessionId: string) {
     try {
-      this.chats = this.chats.filter((chat) => chat.id !== sessionId);
-
-      await fetch(`${this.getApiUrl()}/api/chats/${sessionId}?userId=${this.userId}`, {
+      const response = await fetch(`${this.getApiUrl()}/api/chats/${sessionId}`, {
         method: 'DELETE',
       });
+      if (!response.ok) {
+        throw new Error(`Unable to delete chat: ${response.status}`);
+      }
+
+      this.chats = this.chats.filter((chat) => chat.id !== sessionId);
     } catch (error) {
       console.error(error);
     }
@@ -144,7 +151,11 @@ export class HistoryComponent extends LitElement {
     this.isLoading = true;
     this.hasError = false;
     try {
-      const response = await fetch(`${this.getApiUrl()}/api/chats?userId=${this.userId}`);
+      const response = await fetch(`${this.getApiUrl()}/api/chats`);
+      if (!response.ok) {
+        throw new Error(`Unable to list chats: ${response.status}`);
+      }
+
       const chats = await response.json();
       this.chats = chats;
       this.isLoading = false;

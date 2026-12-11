@@ -97,7 +97,6 @@ export class ChatComponent extends LitElement {
 
   @property() question = '';
   @property({ type: Array }) messages: AIChatMessage[] = [];
-  @property() userId = '';
   @property() sessionId = '';
   @state() protected hasError = false;
   @state() protected isLoading = false;
@@ -160,7 +159,6 @@ export class ChatComponent extends LitElement {
         ...this.options,
         messages: this.messages,
         context: {
-          userId: this.userId,
           sessionId: this.sessionId,
         },
       });

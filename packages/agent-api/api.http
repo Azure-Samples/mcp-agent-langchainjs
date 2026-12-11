@@ -3,17 +3,14 @@
 # Download at: https://aka.ms/vscode/rest-client
 ##################################################################
 
-@api_host = http://localhost:7072
+# Use the SWA CLI proxy. For signed-in requests, use the Agent Web App.
+@api_host = http://localhost:4280
 
-### Get user info, should return 401
+### Get user info without a session (401)
 GET {{api_host}}/api/me
 
-### Get user info
-GET {{api_host}}/api/me
-x-ms-client-principal: eyJ1c2VySWQiOiJfX3Rlc3RfdXNlcl9fIn0=
-
-### Chat with the agent
-POST {{api_host}}/api/chats/stream?userId=1
+### Chat with the agent without a session (401)
+POST {{api_host}}/api/chats/stream
 Content-Type: application/json
 
 {
@@ -28,11 +25,11 @@ Content-Type: application/json
   }
 }
 
-### Retrieve all chat sessions
-GET {{api_host}}/api/chats?userId=1
+### Retrieve all chat sessions without a session (401)
+GET {{api_host}}/api/chats
 
-### Retrieve a chat session
-GET {{api_host}}/api/chats/123?userId=1
+### Retrieve a chat session without a session (401)
+GET {{api_host}}/api/chats/123
 
-### Delete a chat session
-DELETE {{api_host}}/api/chats/123?userId=1
+### Delete a chat session without a session (401)
+DELETE {{api_host}}/api/chats/123

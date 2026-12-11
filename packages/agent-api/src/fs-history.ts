@@ -112,12 +112,18 @@ export class FileSystemChatMessageHistory extends BaseListChatMessageHistory {
   protected async loadStore(): Promise<FileChatStore> {
     try {
       await fs.access(this.filePath, fs.constants.F_OK);
-      const store = await fs.readFile(this.filePath, 'utf8');
-      return JSON.parse(store) as FileChatStore;
+      const contents = await fs.readFile(this.filePath, 'utf8');
+      const savedStore = JSON.parse(contents) as FileChatStore;
+      const loadedStore: FileChatStore = Object.create(null);
+      for (const [userId, sessions] of Object.entries(savedStore)) {
+        loadedStore[userId] = Object.assign(Object.create(null), sessions);
+      }
+
+      return loadedStore;
     } catch (_error) {
       const error = _error as NodeJS.ErrnoException;
       if (error.code === 'ENOENT') {
-        return {};
+        return Object.create(null);
       }
 
       throw new Error(`Error loading FileSystemChatMessageHistory store: ${error}`, { cause: _error });
@@ -144,7 +150,7 @@ export class FileSystemChatMessageHistory extends BaseListChatMessageHistory {
     const messages = await this.getMessages();
     messages.push(message);
     const storedMessages = mapChatMessagesToStoredMessages(messages);
-    store[this.userId] ??= {};
+    store[this.userId] ??= Object.create(null);
     store[this.userId][this.sessionId] = {
       ...store[this.userId][this.sessionId],
       messages: storedMessages,
@@ -168,7 +174,7 @@ export class FileSystemChatMessageHistory extends BaseListChatMessageHistory {
 
   async setContext(context: Record<string, unknown>): Promise<void> {
     await this.init();
-    store[this.userId] ??= {};
+    store[this.userId] ??= Object.create(null);
     store[this.userId][this.sessionId] = {
       ...store[this.userId][this.sessionId],
       context,

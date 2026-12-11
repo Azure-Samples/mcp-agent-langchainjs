@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
-import { HttpRequest } from '@azure/functions';
+import { createHash } from 'node:crypto';
+import { type HttpRequest, type InvocationContext } from '@azure/functions';
 import { DefaultAzureCredential, getBearerTokenProvider } from '@azure/identity';
-import { UserDbService } from './user-db-service.js';
 
 const azureOpenAiScope = 'https://cognitiveservices.azure.com/.default';
 
@@ -19,31 +19,33 @@ export function getAzureOpenAiTokenProvider() {
   return getBearerTokenProvider(getCredentials(), azureOpenAiScope);
 }
 
-export function getAuthenticationUserId(request: HttpRequest): string | undefined {
-  let userId: string | undefined;
-
-  // Get the user ID from Azure easy auth
-  try {
-    const token = Buffer.from(request.headers.get('x-ms-client-principal') ?? '', 'base64').toString('ascii');
-    const infos = token && JSON.parse(token);
-    userId = infos?.userId;
-  } catch {}
-
-  return userId;
-}
-
-export async function getInternalUserId(request: HttpRequest, body?: any): Promise<string | undefined> {
-  // Get the user ID from Azure easy auth if it's available,
-  const authUserId = getAuthenticationUserId(request);
-  if (authUserId) {
-    // Exchange the auth user ID to the internal user ID
-    const db = await UserDbService.getInstance();
-    const user = await db.getUserById(authUserId);
-    if (user) {
-      return user.id;
-    }
+export function getInternalUserId(request: HttpRequest, context: InvocationContext): string | undefined {
+  const header = request.headers.get('x-ms-client-principal');
+  if (!header) {
+    return undefined;
   }
 
-  // Get the user ID from the request as a fallback
-  return body?.context?.userId ?? request.query.get('userId') ?? undefined;
+  let principal: unknown;
+  try {
+    principal = JSON.parse(Buffer.from(header, 'base64').toString('utf8'));
+  } catch {
+    context.warn('Invalid Static Web Apps client principal.');
+    return undefined;
+  }
+
+  if (
+    !principal ||
+    typeof principal !== 'object' ||
+    !('userId' in principal) ||
+    typeof principal.userId !== 'string' ||
+    !principal.userId ||
+    !('userRoles' in principal) ||
+    !Array.isArray(principal.userRoles) ||
+    !principal.userRoles.includes('authenticated')
+  ) {
+    return undefined;
+  }
+
+  // The linked SWA ingress authenticates the principal; the hash only preserves existing storage IDs.
+  return createHash('sha256').update(principal.userId).digest('hex').slice(0, 32);
 }

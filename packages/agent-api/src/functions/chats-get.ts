@@ -7,14 +7,12 @@ import { getCredentials, getInternalUserId } from '../auth.js';
 async function getChats(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
   const azureCosmosDbEndpoint = process.env.AZURE_COSMOSDB_NOSQL_ENDPOINT;
   const { sessionId } = request.params;
-  const userId = await getInternalUserId(request);
+  const userId = getInternalUserId(request, context);
 
   if (!userId) {
     return {
-      status: 400,
-      jsonBody: {
-        error: 'Invalid or missing userId in the request',
-      },
+      status: 401,
+      jsonBody: { error: 'Unauthorized' },
     };
   }
 

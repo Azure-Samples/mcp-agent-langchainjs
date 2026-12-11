@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
 import { app, type HttpRequest, type InvocationContext } from '@azure/functions';
 import { UserDbService } from '../user-db-service.js';
-import { getAuthenticationUserId } from '../auth.js';
+import { getInternalUserId } from '../auth.js';
 
 app.http('me-get', {
   methods: ['GET'],
@@ -9,16 +8,13 @@ app.http('me-get', {
   route: 'me',
   async handler(request: HttpRequest, context: InvocationContext) {
     try {
-      const authenticationUserId = getAuthenticationUserId(request);
-      if (!authenticationUserId) {
+      const id = getInternalUserId(request, context);
+      if (!id) {
         return {
           status: 401,
           jsonBody: { error: 'Unauthorized' },
         };
       }
-
-      const id = createHash('sha256').update(authenticationUserId).digest('hex').slice(0, 32);
-      context.log(`User ID ${id}`);
 
       const db = await UserDbService.getInstance();
       let user = await db.getUserById(id);
